@@ -1,0 +1,42 @@
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Database dumps
+*.dump
+*.sql.gz
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (local data)
+postgres_data/
+redis_data/
+minio_data/

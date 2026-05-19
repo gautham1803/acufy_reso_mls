@@ -1,0 +1,38 @@
+<!--
+  =====================================================
+  Drop these into the target project's index.html
+  =====================================================
+-->
+
+<!-- 1. Inside <head>: Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+  rel="stylesheet">
+
+<!-- 2. Inside <head>, BEFORE any stylesheet links: theme bootstrap.
+     This prevents a "flash" of dark theme when the user prefers light. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('acufy-theme');
+      var theme = 'dark';
+      if (saved) {
+        try {
+          var parsed = JSON.parse(saved);
+          theme = (parsed && parsed.state && parsed.state.theme) || 'dark';
+        } catch (e) {}
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  })();
+</script>
+
+<!-- 3. On <body>: ensure body uses Acufy fonts/background -->
+<!-- The globals.css already styles html/body, so no class is strictly required.
+     But if the target's own stylesheet sets a different background, add the
+     class explicitly to override: -->
+<!--   <body class="bg-bg text-text font-body">  -->

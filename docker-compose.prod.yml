@@ -1,0 +1,32 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Production overrides
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  backend:
+    build:
+      context: ./backend
+      target: production
+    restart: always
+    volumes: []                       # no source mounts in production
+
+  worker:
+    build:
+      context: ./backend
+      target: production
+    restart: always
+    volumes: []
+
+  frontend:
+    build:
+      context: ./frontend
+      target: production
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      API_TARGET: ""                  # nginx handles proxying; env not needed
+    volumes: []

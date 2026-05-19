@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1",
+    "name": "Jane Smith",
+    "email": "jane.smith@acme.com",
+    "company": "Acme Corp",
+    "stage": "qualified",
+    "leadScore": 82,
+    "consent_email": true,
+    "consent_sms": false
+  },
+  {
+    "id": "2",
+    "name": "Bob Johnson",
+    "email": "bob.johnson@globex.com",
+    "company": "Globex",
+    "stage": "lead",
+    "leadScore": 45,
+    "consent_email": false,
+    "consent_sms": false
+  }
+]

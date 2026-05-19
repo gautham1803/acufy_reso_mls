@@ -1,0 +1,395 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   ACUFY — DESIGN TOKENS
+   Dark luxury editorial · warm gold accent
+   Light theme is default so existing cream-themed pages
+   continue to render correctly until they're re-skinned.
+   ============================================================ */
+
+:root {
+  --nav-h: 6rem;   /* 96px — Navbar height */
+}
+
+:root,
+:root[data-theme="light"] {
+  --bg:           #f7f4ee;
+  --bg-2:         #efebe2;
+  --bg-card:      #ffffff;
+  --bg-elevated:  #ffffff;
+  --bg-glass:     rgba(255, 252, 246, 0.85);
+
+  --line:        rgba(20, 16, 10, 0.10);
+  --line-warm:   rgba(160, 120, 50, 0.28);
+  --line-strong: rgba(20, 16, 10, 0.18);
+
+  --text:        #1a1612;
+  --text-muted:  #6e6353;
+  --text-dim:    #9b9080;
+
+  --gold:           #b8862c;
+  --gold-light:     #d8a14c;
+  --gold-dark:      #835f1c;
+  --gold-glow:      rgba(184, 134, 44, 0.12);
+  --gold-glow-soft: rgba(184, 134, 44, 0.06);
+
+  --green:       #2f7a4f;
+  --green-light: #4a9a6a;
+  --red:         #b03828;
+  --red-light:   #c85040;
+  --blue:        #305f8a;
+  --blue-light:  #4a7aaa;
+  --orange:      #a14820;
+  --orange-light:#c86430;
+
+  --r-sm:   6px;
+  --r-md:   12px;
+  --r-lg:   20px;
+  --r-xl:   32px;
+  --r-full: 9999px;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'Courier New', monospace;
+
+  --ease:   cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 150ms;
+  --t-base: 300ms;
+  --t-slow: 600ms;
+
+  --shadow-card:   0 4px 16px rgba(40, 30, 15, 0.08);
+  --shadow-float:  0 18px 48px rgba(40, 30, 15, 0.18);
+  --shadow-gold:   0 8px 28px rgba(184, 134, 44, 0.30);
+  --shadow-inset:  inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --noise-blend: multiply;
+  --noise-opacity: 0.025;
+  --hero-glow-1: rgba(184, 134, 44, 0.08);
+  --hero-glow-2: rgba(184, 134, 44, 0.05);
+}
+
+:root[data-theme="dark"] {
+  --bg:           #0d0b08;
+  --bg-2:         #15130f;
+  --bg-card:      #1c1916;
+  --bg-elevated:  #24201b;
+  --bg-glass:     rgba(28, 25, 20, 0.82);
+
+  --line:        rgba(255, 240, 220, 0.14);
+  --line-warm:   rgba(220, 180, 100, 0.32);
+  --line-strong: rgba(255, 240, 220, 0.22);
+
+  --text:        #f5f1e8;
+  --text-muted:  #c4b9a6;
+  --text-dim:    #8e8270;
+
+  --gold:           #d4ac5c;
+  --gold-light:     #ecc878;
+  --gold-dark:      #a07c30;
+  --gold-glow:      rgba(212, 172, 92, 0.18);
+  --gold-glow-soft: rgba(212, 172, 92, 0.08);
+
+  --green:       #4a9a6a;
+  --green-light: #6ab88a;
+  --red:         #c05040;
+  --red-light:   #e06050;
+  --blue:        #4a7aaa;
+  --blue-light:  #6a9aca;
+  --orange:      #c86430;
+  --orange-light:#e08050;
+
+  --shadow-card:   0 6px 28px rgba(0, 0, 0, 0.55);
+  --shadow-float:  0 24px 68px rgba(0, 0, 0, 0.7);
+  --shadow-gold:   0 8px 32px rgba(220, 180, 100, 0.28);
+  --shadow-inset:  inset 0 1px 0 rgba(255, 245, 225, 0.06);
+
+  --noise-blend: overlay;
+  --noise-opacity: 0.04;
+  --hero-glow-1: rgba(200, 160, 80, 0.04);
+  --hero-glow-2: rgba(200, 160, 80, 0.03);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+@layer base {
+  * { @apply box-border; }
+
+  html {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+    background-image:
+      radial-gradient(circle at 20% 0%, var(--hero-glow-1) 0%, transparent 40%),
+      radial-gradient(circle at 80% 100%, var(--hero-glow-2) 0%, transparent 50%);
+    background-attachment: fixed;
+    transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+::selection {
+  background: var(--gold-glow);
+  color: var(--text);
+}
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ============================================================
+   EXISTING TARGET UTILITY CLASSES — DO NOT REMOVE
+   These are used by current pages and the existing AuthModal /
+   ListingCard / etc. Keep working alongside the new Acufy
+   primitives until each page is re-skinned.
+   ============================================================ */
+
+@layer components {
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold
+           px-5 py-2.5 rounded-lg transition-all duration-150 shadow-sm hover:shadow-md
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+  }
+  .btn-outline {
+    @apply border border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50
+           text-gray-700 font-medium px-4 py-2 rounded-lg transition-all duration-150
+           focus:outline-none focus:ring-2 focus:ring-gray-300;
+  }
+  .card {
+    @apply bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg
+           transition-shadow duration-200;
+  }
+  .input {
+    @apply border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900
+           placeholder-gray-400 bg-white focus:outline-none focus:ring-2
+           focus:ring-blue-500 focus:border-transparent transition-all duration-150;
+  }
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+  .badge-green  { @apply badge bg-emerald-100 text-emerald-800; }
+  .badge-yellow { @apply badge bg-amber-100 text-amber-800; }
+  .badge-gray   { @apply badge bg-gray-100 text-gray-600; }
+  .badge-blue   { @apply badge bg-blue-100 text-blue-700; }
+}
+
+/* ============================================================
+   ACUFY TYPOGRAPHY UTILITIES
+   ============================================================ */
+
+.text-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  font-size: clamp(48px, 9vw, 96px);
+}
+
+.text-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-size: clamp(36px, 5vw, 56px);
+}
+
+.text-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-size: clamp(26px, 3.5vw, 40px);
+}
+
+.text-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-size: clamp(20px, 2.4vw, 28px);
+}
+
+.text-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.text-mono-data {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   ACUFY COMPONENT BASE CLASSES
+   ============================================================ */
+
+.acufy-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  transition: all var(--t-base) var(--ease);
+  box-shadow: var(--shadow-card), var(--shadow-inset);
+}
+.acufy-card:hover {
+  border-color: var(--line-warm);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-float);
+}
+
+.acufy-input {
+  background: rgba(255, 245, 225, 0.04);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: var(--r-md);
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  transition: all var(--t-fast) var(--ease);
+  width: 100%;
+}
+:root[data-theme="light"] .acufy-input,
+:root:not([data-theme="dark"]) .acufy-input {
+  background: rgba(20, 16, 10, 0.03);
+}
+.acufy-input::placeholder { color: var(--text-dim); }
+.acufy-input:focus {
+  border-color: rgba(220, 180, 100, 0.55);
+  background: rgba(220, 180, 100, 0.06);
+}
+
+.acufy-glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--line-warm);
+}
+
+.noise-overlay { position: relative; }
+.noise-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: var(--noise-blend);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.gold-radial-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 50%,
+    var(--gold-glow) 0%,
+    transparent 70%
+  );
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 60%, #a07028 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@keyframes acufy-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.acufy-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.02) 0%,
+    rgba(200, 160, 80, 0.06) 50%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  background-size: 200% 100%;
+  animation: acufy-shimmer 1.6s linear infinite;
+}
+
+/* ============================================================
+   THEME SWITCH ANIMATION
+   While html.theme-switching is set, every element fades its
+   color / background / border smoothly. The class is removed
+   after the transition so hover effects stay snappy.
+   ============================================================ */
+
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow, opacity !important;
+  transition-duration: 600ms !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Radial reveal — a brief gold-tinted scrim sweeps from
+   the toggle position when switching. Driven by a CSS var
+   set by the ThemeToggle button. */
+html.theme-switching::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: radial-gradient(
+    circle at var(--switch-x, 100%) var(--switch-y, 0%),
+    var(--gold-glow) 0%,
+    transparent 35%
+  );
+  opacity: 0;
+  animation: theme-wipe 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes theme-wipe {
+  0%   { opacity: 0; transform: scale(0.6); }
+  35%  { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* ============================================================
+   SCROLLBAR + LEGACY SKELETON
+   ============================================================ */
+
+::-webkit-scrollbar         { width: 10px; height: 10px; }
+::-webkit-scrollbar-track   { background: var(--bg-2); }
+::-webkit-scrollbar-thumb   { background: rgba(200, 160, 80, 0.18); border-radius: var(--r-full); }
+::-webkit-scrollbar-thumb:hover { background: rgba(200, 160, 80, 0.32); }
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 1000px 100%;
+  animation: shimmer 1.5s infinite linear;
+}

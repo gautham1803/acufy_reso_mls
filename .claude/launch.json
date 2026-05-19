@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "acufy-crm-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "/Users/vasavika_ravilla/Documents/real-estate-app/AcufyCRM/frontend",
+      "port": 5174
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Root compose.yml — delegates to infra/docker-compose.yml
+# Allows: docker compose up  (from project root)
+# Also works: docker compose -f infra/docker-compose.yml up
+
+include:
+  - path: infra/docker-compose.yml

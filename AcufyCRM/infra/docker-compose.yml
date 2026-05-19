@@ -1,0 +1,161 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Acufy CRM — Docker Compose (Development Stack)
+# Shares Postgres + Redis with real-estate-app (real-estate-app_default network).
+# Run from AcufyCRM root: docker compose up -d
+#
+# Ports (offset to avoid conflict with real-estate-app):
+#   Backend API:   http://localhost:8001
+#   Frontend:      http://localhost:5174
+#   Langfuse UI:   http://localhost:3001
+#   MinIO Console: http://localhost:9002
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: acufy-crm
+
+services:
+  # ── MinIO (S3-compatible object storage) ──────────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: acufy-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: acufy_minio_access
+      MINIO_ROOT_PASSWORD: acufy_minio_secret_changeme
+    ports:
+      - "9002:9000"   # S3 API  (9000 may be in use)
+      - "9003:9001"   # Web console
+    volumes:
+      - minio_data:/data
+    networks:
+      - acufy-net
+      - realestate-net
+
+  # ── Langfuse PostgreSQL (dedicated, separate from app DB) ─────────────────────
+  langfuse-postgres:
+    image: postgres:16-alpine
+    container_name: acufy-langfuse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: langfuse_secret
+      POSTGRES_DB: langfuse
+    volumes:
+      - langfuse_postgres_data:/var/lib/postgresql/data
+    networks:
+      - acufy-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse -d langfuse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ── Langfuse (self-hosted LLM observability) ──────────────────────────────────
+  langfuse:
+    image: langfuse/langfuse:2
+    container_name: acufy-langfuse
+    restart: unless-stopped
+    depends_on:
+      langfuse-postgres:
+        condition: service_healthy
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://langfuse:langfuse_secret@langfuse-postgres:5432/langfuse
+      NEXTAUTH_URL: http://localhost:3001
+      NEXTAUTH_SECRET: changeme-nextauth-secret-32chars
+      SALT: changeme-salt-32chars
+      LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "true"
+      TELEMETRY_ENABLED: "false"
+    networks:
+      - acufy-net
+
+  # ── Backend (FastAPI) ─────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: acufy-backend
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      # Shared Postgres — same DB as AcufyHomes, CRM tables alongside homes tables
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/realestate_app
+      # Shared Redis — use DB 1 to avoid key collisions with AcufyHomes (DB 0)
+      REDIS_URL: redis://redis:6379/1
+      ARQ_QUEUE_NAME: acufy_crm_tasks
+      MINIO_ENDPOINT: acufy-minio:9000
+      LANGFUSE_HOST: http://acufy-langfuse:3000
+      FEATURE_OLLAMA_ENABLED: "false"
+      CORS_ORIGINS: '["http://localhost:5174","http://127.0.0.1:5174"]'
+    ports:
+      - "8001:8000"
+    volumes:
+      - ../backend:/app
+    networks:
+      - acufy-net
+      - realestate-net
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # ── Worker (arq background jobs) ─────────────────────────────────────────────
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: acufy-worker
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/realestate_app
+      REDIS_URL: redis://redis:6379/1
+      ARQ_QUEUE_NAME: acufy_crm_tasks
+      MINIO_ENDPOINT: acufy-minio:9000
+      LANGFUSE_HOST: http://acufy-langfuse:3000
+      FEATURE_OLLAMA_ENABLED: "false"
+    volumes:
+      - ../backend:/app
+    networks:
+      - acufy-net
+      - realestate-net
+    command: python -m arq app.workers.main.WorkerSettings
+
+  # ── Frontend (Vite dev server) ────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: acufy-frontend
+    restart: unless-stopped
+    ports:
+      - "5174:5173"
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    networks:
+      - acufy-net
+    env_file:
+      - ../.env
+    environment:
+      VITE_API_BASE_URL: http://localhost:8001
+      VITE_WS_URL: ws://localhost:8001/ws
+      # Routes /mls/* → Acufy Homes backend (strip /mls prefix in vite.config.ts)
+      MLS_BACKEND_URL: http://host.docker.internal:8003
+
+volumes:
+  minio_data:
+  langfuse_postgres_data:
+
+networks:
+  # Internal CRM-only network (minio, langfuse)
+  acufy-net:
+    driver: bridge
+  # External shared network from real-estate-app (postgres, redis)
+  realestate-net:
+    external: true
+    name: real-estate-app_default

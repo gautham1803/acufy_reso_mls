@@ -1,0 +1,8 @@
+# Acufy CRM Helm Chart
+# SKELETON — Phase 7 (Kubernetes)
+apiVersion: v2
+name: acufy-crm
+description: Acufy CRM Helm chart — Phase 7 skeleton
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

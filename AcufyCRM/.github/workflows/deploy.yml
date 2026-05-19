@@ -1,0 +1,39 @@
+name: Deploy
+
+# SKELETON — Phase 5
+# This workflow will deploy to AWS Lightsail when triggered manually.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  deploy:
+    name: Deploy to Lightsail (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "[SKELETON] Build and push images"
+        run: |
+          echo "TODO Phase 5: Build and push Docker images to registry"
+          echo "  docker build -t acufy-backend:${{ github.sha }} backend/"
+          echo "  docker build -t acufy-frontend:${{ github.sha }} frontend/"
+          echo "  docker push ..."
+
+      - name: "[SKELETON] Deploy to Lightsail"
+        run: |
+          echo "TODO Phase 5: SSH to Lightsail and run:"
+          echo "  docker compose -f infra/docker-compose.prod.yml pull"
+          echo "  docker compose -f infra/docker-compose.prod.yml up -d"
+          echo "  docker compose exec backend alembic upgrade head"

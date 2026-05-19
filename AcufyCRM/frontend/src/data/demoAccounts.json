@@ -1,0 +1,4 @@
+[
+  { "id": "a1", "name": "Acme Corp", "industry": "Software", "employees": 1200 },
+  { "id": "a2", "name": "Globex", "industry": "Manufacturing", "employees": 300 }
+]

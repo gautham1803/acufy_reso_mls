@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 10px;
+    /* ── Warm cream / deep navy — matches AcufyHomes palette ── */
+    --bg-primary:   245 241 236;   /* #F5F1EC warm cream body */
+    --bg-secondary: 255 255 255;   /* #FFFFFF white cards */
+    --bg-tertiary:  235 228 218;   /* warm border / hover */
+    --accent-primary: 30 48 92;    /* #1E305C deep navy */
+    --accent-success: 16 150 100;
+    --accent-warning: 194 120 28;
+    --accent-danger:  185 55 55;
+    --accent-ai:    166 139 91;    /* #A68B5B taupe gold */
+    --text-primary:   15 23 42;
+    --text-secondary: 71 85 105;
+    --text-muted:    148 163 184;
+  }
+
+  :root.dark {
+    --bg-primary:   14 18 28;
+    --bg-secondary: 20 26 40;
+    --bg-tertiary:  30 38 56;
+    --accent-primary: 166 139 91;
+    --accent-success: 16 185 129;
+    --accent-warning: 245 158 11;
+    --accent-danger:  239 68 68;
+    --accent-ai:    196 169 128;
+    --text-primary:  241 235 224;
+    --text-secondary: 168 155 138;
+    --text-muted:    100 90 78;
+  }
+
+  * { @apply border-bg-tertiary; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-bg-primary text-text-primary font-body antialiased;
+    color-scheme: light;
+  }
+  body.dark { color-scheme: dark; }
+
+  h1, h2, h3, h4, h5, h6 { @apply font-display font-bold; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-bg-tertiary rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(166,139,91,0.35); }
+}
+
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-semibold transition-all duration-150
+           inline-flex items-center justify-center gap-2 cursor-pointer text-sm;
+  }
+  .btn-primary  { @apply btn bg-accent-primary text-white hover:brightness-110 shadow-sm; }
+  .btn-secondary { @apply btn bg-bg-secondary text-text-primary border border-bg-tertiary hover:bg-bg-tertiary shadow-sm; }
+  .btn-danger   { @apply btn bg-accent-danger  text-white hover:brightness-110; }
+  .btn-success  { @apply btn bg-accent-success text-white hover:brightness-110; }
+
+  .card {
+    @apply bg-bg-secondary rounded-xl border border-bg-tertiary shadow-card;
+  }
+  .card-hover {
+    @apply card hover:shadow-card-hover transition-shadow cursor-pointer;
+  }
+
+  .input {
+    @apply w-full px-3 py-2 bg-white border border-bg-tertiary rounded-lg
+           text-text-primary placeholder-text-muted text-sm
+           focus:outline-none focus:ring-2 focus:border-accent-ai transition-all duration-150;
+    --tw-ring-color: rgba(166,139,91,0.25);
+  }
+
+  .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold; }
+  .badge-success  { @apply badge bg-emerald-100 text-emerald-800; }
+  .badge-warning  { @apply badge bg-amber-100   text-amber-800; }
+  .badge-danger   { @apply badge bg-red-100     text-red-800; }
+  .badge-default  { @apply badge bg-bg-tertiary text-text-secondary; }
+  .badge-ai {
+    @apply badge;
+    background: rgba(166,139,91,0.12);
+    color: #7a5f33;
+    border: 1px solid rgba(166,139,91,0.22);
+  }
+
+  .stage-badge        { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold; }
+  .stage-new          { @apply bg-slate-100  text-slate-700; }
+  .stage-qualifying   { @apply bg-amber-100  text-amber-800; }
+  .stage-qualified    { @apply bg-blue-100   text-blue-800; }
+  .stage-proposal     { @apply bg-violet-100 text-violet-800; }
+  .stage-negotiation  { @apply bg-pink-100   text-pink-800; }
+  .stage-won          { @apply bg-emerald-100 text-emerald-800; }
+  .stage-lost         { @apply bg-red-100    text-red-800; }
+
+  .status-active      { @apply stage-badge bg-emerald-100 text-emerald-800; }
+  .status-in_pipeline { @apply stage-badge bg-blue-100    text-blue-800; }
+  .status-sold        { @apply stage-badge bg-slate-100   text-slate-700; }
+  .status-foreclosure { @apply stage-badge bg-red-100     text-red-800; }
+}
+
+/* ── Skeleton shimmer ─────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #ede8e1 25%, #e3ddd5 50%, #ede8e1 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite linear;
+  @apply rounded;
+}
+
+/* ── Page fade-in ─────────────────────────────────────────────────────────── */
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: pageIn 0.2s ease-out forwards; }
+
+/* ── Gold pulse for AI elements ───────────────────────────────────────────── */
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166,139,91,0); }
+  50%       { box-shadow: 0 0 12px 3px rgba(166,139,91,0.2); }
+}
+.ai-pulse { animation: goldPulse 2.5s ease-in-out infinite; }

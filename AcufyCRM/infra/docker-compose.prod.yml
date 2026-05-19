@@ -1,0 +1,91 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Acufy CRM — Docker Compose (Production / Pilot)
+# SKELETON — Phase 5
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: acufy-crm-prod
+
+# TODO Phase 5: Configure for production deployment
+# Key differences from dev:
+#   - No volume mounts of source code
+#   - No --reload flag
+#   - Caddy as reverse proxy with TLS
+#   - Secrets via Docker secrets / environment from secure vault
+#   - Resource limits on all services
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    networks:
+      - acufy-net
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - acufy-net
+
+  backend:
+    image: ${BACKEND_IMAGE:-acufy-crm-backend:latest}
+    restart: always
+    env_file:
+      - .env.prod
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - acufy-net
+
+  worker:
+    image: ${BACKEND_IMAGE:-acufy-crm-backend:latest}
+    restart: always
+    command: python -m arq app.workers.main.WorkerSettings
+    env_file:
+      - .env.prod
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - acufy-net
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-acufy-crm-frontend:latest}
+    restart: always
+    networks:
+      - acufy-net
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - acufy-net
+
+volumes:
+  postgres_prod_data:
+  redis_prod_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  acufy-net:
+    driver: bridge

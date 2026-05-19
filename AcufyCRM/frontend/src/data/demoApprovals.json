@@ -1,0 +1,4 @@
+[
+  { "id": "ap1", "action_type": "large_discount", "agent_name": "AI Agent 1", "status": "pending", "created_at": "2026-04-01T12:00:00Z", "content": "Approve 20% discount" },
+  { "id": "ap2", "action_type": "special_pricing", "agent_name": "AI Agent 2", "status": "approved", "created_at": "2026-03-28T09:30:00Z", "content": "Approve custom pricing" }
+]

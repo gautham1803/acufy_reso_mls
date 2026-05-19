@@ -1,0 +1,4 @@
+[
+  { "id": "d1", "name": "Acme Enterprise", "amount": 150000, "stage": "proposal", "probability": 0.75 },
+  { "id": "d2", "name": "Globex SMB", "amount": 25000, "stage": "qualified", "probability": 0.45 }
+]

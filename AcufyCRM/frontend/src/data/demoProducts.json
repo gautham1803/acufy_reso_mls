@@ -1,0 +1,4 @@
+[
+  { "id": "p1", "name": "Pro Plan", "sku": "PRO-001", "price": 199, "active": true },
+  { "id": "p2", "name": "Enterprise Plan", "sku": "ENT-001", "price": 999, "active": true }
+]

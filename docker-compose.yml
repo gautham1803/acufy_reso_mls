@@ -1,0 +1,123 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Development stack  —  hot-reload for both frontend and backend
+# Usage:
+#   docker compose up --build
+#
+# Services:
+#   postgres  – app DB (writable, containerised)
+#   redis     – queue / cache
+#   backend   – FastAPI + uvicorn --reload  (host port 8003)
+#   worker    – arq background worker
+#   frontend  – Vite dev server             (host port 5173)
+#
+# The MLS database (ldb.acufy.ai) is external and accessed over the internet.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL (application DB) ──────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       realestate_app
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d realestate_app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Redis ─────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Backend API ───────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      target: development
+    restart: unless-stopped
+    ports:
+      - "8003:8000"
+    env_file: .env
+    environment:
+      # Override the localhost values in .env with Docker service names
+      APP_DB_HOST:      postgres
+      APP_DB_PORT:      "5432"
+      APP_DB_NAME:      realestate_app
+      APP_DB_USERNAME:  postgres
+      APP_DB_PASSWORD:  postgres
+      APP_DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/realestate_app
+      REDIS_URL:        redis://redis:6379
+      # CRM backend is on the shared Docker network — use container name, not localhost
+      CRM_BASE_URL:     http://acufy-backend:8000
+    # Restrict --reload to app/ only so unrelated file changes don't drop in-flight requests
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/venv
+
+  # ── arq Background Worker ─────────────────────────────────────────────────
+  worker:
+    build:
+      context: ./backend
+      target: development
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_DB_HOST:      postgres
+      APP_DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/realestate_app
+      REDIS_URL:        redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/venv
+    entrypoint: []
+    command: ["python", "-m", "arq", "app.workers.tasks.WorkerSettings"]
+
+  # ── Frontend (Vite dev server) ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      API_TARGET: http://real-estate-app-backend-1:8000
+      VITE_GOOGLE_CLIENT_ID: 443876440134-hfjs0vmb8ep1er46ec0j7u01v6hs8ull.apps.googleusercontent.com
+    volumes:
+      - ./frontend:/app
+      - frontend_modules:/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  backend_venv:
+  frontend_modules:
